@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{title}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.fullscreen {
+            padding: 0;
+            background: #fff;
+        }
+
+        body.fullscreen .container {
+            max-width: none;
+            padding: 1rem;
+            margin: 0;
+        }
+
+        body.fullscreen .chart-container {
+            border-radius: 0;
+            height: calc(100vh - 2rem);
+            padding: 1rem;
+            margin: 0;
+            box-shadow: none;
+            border: none;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 10px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            color: #3b82f6;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-btn:hover {
+            background: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        body.fullscreen header {
+            padding-top: 1rem;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            max-width: 100%;
+            margin: 0 auto 15px;
+            padding: 0 5px;
+        }
+
+        .value-indicator {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e1f5fe 100%);
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .value-indicator h3 {
+            color: #0369a1;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .max-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #1e40af;
+            text-shadow: 0 2px 4px rgba(30, 64, 175, 0.2);
+            margin: 5px 0;
+        }
+
+        .max-value-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-3px);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            font-weight: 600;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .fullscreen-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .fullscreen-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .fullscreen-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+        }
+
+        .legend {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            color: #475569;
+            flex-shrink: 0;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* ASOSIY O'ZGARTIRISH: Chart wrapper */
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            padding: 10px 10px 10px 40px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        /* YANGI: Barcha barlarni sig'dirish uchun CSS Grid */
+        .simple-bar-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+            gap: 8px;
+            height: 100%;
+            width: 100%;
+            align-items: end;
+        }
+
+        .chart-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            position: relative;
+        }
+
+        .bar-container {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+        }
+
+        .bar {
+            width: 85%;
+            min-width: 30px;
+            max-width: 50px;
+            background: linear-gradient(to top, var(--bar-color), color-mix(in srgb, var(--bar-color) 80%, white));
+            border-radius: 6px 6px 3px 3px;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+            animation: wave 2s ease-in-out infinite;
+            animation-delay: var(--animation-delay);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            height: calc(var(--bar-height) * 1%);
+            margin: 0 auto;
+        }
+
+        @keyframes wave {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            25% {
+                transform: translateY(-1px);
+            }
+            50% {
+                transform: translateY(-2px);
+            }
+            75% {
+                transform: translateY(-1px);
+            }
+        }
+
+        .bar:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            animation-play-state: paused;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bar-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            z-index: 5;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .bar-value::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid var(--bar-color);
+        }
+
+        .bar.high-percentage .bar-value {
+            top: 5px;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+            font-size: 0.65rem;
+            padding: 3px 6px;
+        }
+
+        .bar.high-percentage .bar-value::after {
+            display: none;
+        }
+
+        .bar.low-percentage .bar-value {
+            top: -35px;
+        }
+
+        .bar-label {
+            margin-top: 8px;
+            font-weight: 600;
+            color: #475569;
+            text-align: center;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 2px;
+            width: 100%;
+        }
+
+        .y-axis {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 0.65rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 35px;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .grid-line {
+            width: 100%;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            width: 100%;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 6px;
+            min-width: 0;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        .close-fullscreen {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        body.fullscreen .close-fullscreen {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .close-fullscreen:hover {
+            background: rgba(0, 0, 0, 1);
+            transform: scale(1.1);
+        }
+
+        /* Top three badges */
+        .top-three-badge {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.6rem;
+            z-index: 20;
+            box-shadow: 0 2px 6px rgba(255, 215, 0, 0.5);
+            white-space: nowrap;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .top-three-badge.second {
+            background: linear-gradient(45deg, #C0C0C0, #A0A0A0);
+            box-shadow: 0 2px 6px rgba(192, 192, 192, 0.5);
+        }
+
+        .top-three-badge.third {
+            background: linear-gradient(45deg, #CD7F32, #A0522D);
+            box-shadow: 0 2px 6px rgba(205, 127, 50, 0.5);
+        }
+
+        @keyframes bounce {
+            from { transform: translateX(-50%) translateY(0); }
+            to { transform: translateX(-50%) translateY(-3px); }
+        }
+
+        /* Monthly ranking section */
+        .monthly-ranking-section {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .ranking-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .ranking-card {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            min-width: 0;
+        }
+
+        .ranking-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .ranking-card.first {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+        }
+
+        .ranking-card.second {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+            color: #000;
+        }
+
+        .ranking-card.third {
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+            color: #fff;
+        }
+
+        .ranking-medal {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        .ranking-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ranking-band {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin: 10px 0;
+            color: inherit;
+        }
+
+        .ranking-quantity {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin: 8px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .ranking-label {
+            font-size: 0.7rem;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        .celebration-text {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e63946;
+            margin-top: 15px;
+            padding: 8px;
+            background: rgba(230, 57, 70, 0.1);
+            border-radius: 6px;
+            animation: pulseText 2s infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Marquee uchun */
+        .marquee-wrapper {
+            background: #1e40af;
+            color: white;
+            padding: 5px 0;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        marquee {
+            font-size: 0.8rem;
+        }
+
+        /* Responsive styles - TELEVIZOR uchun maxsus */
+        @media (min-width: 1920px) {
+            /* Full HD televizorlar uchun */
+            .chart-wrapper {
+                height: 350px;
+                padding: 15px 15px 15px 45px;
+            }
+            
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 10px;
+            }
+            
+            .bar {
+                min-width: 40px;
+                max-width: 60px;
+            }
+            
+            .bar-label {
+                font-size: 0.8rem;
+            }
+            
+            .bar-value {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 1920px) and (min-width: 1366px) {
+            /* HD televizorlar uchun */
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 8px;
+            }
+            
+            .chart-wrapper {
+                height: 320px;
+            }
+        }
+
+        @media (max-width: 1366px) and (min-width: 1024px) {
+            /* Kichik televizorlar va planshetlar */
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 6px;
+            }
+            
+            .chart-wrapper {
+                height: 280px;
+            }
+            
+            .bar {
+                min-width: 25px;
+                max-width: 45px;
+            }
+        }
+
+        @media (max-width: 1024px) and (min-width: 768px) {
+            /* Planshetlar */
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 5px;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+                padding: 10px 10px 10px 40px;
+            }
+            
+            .bar {
+                min-width: 20px;
+                max-width: 40px;
+            }
+            
+            .bar-label {
+                font-size: 0.65rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Telefonlar */
+            body:not(.fullscreen) {
+                padding: 8px;
+            }
+            
+            body.fullscreen .chart-container {
+                padding: 0.8rem;
+            }
+            
+            .chart-container {
+                padding: 12px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .subtitle {
+                font-size: 0.8rem;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .chart-controls {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .chart-wrapper {
+                height: 220px;
+                padding: 8px 8px 8px 35px;
+            }
+            
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 4px;
+            }
+            
+            .bar {
+                width: 75%;
+                min-width: 18px;
+                max-width: 35px;
+            }
+            
+            .bar-value {
+                font-size: 0.6rem;
+                padding: 3px 6px;
+                top: -30px;
+                min-width: 40px;
+            }
+            
+            .bar.high-percentage .bar-value {
+                top: 3px;
+                font-size: 0.55rem;
+                padding: 2px 4px;
+            }
+            
+            .bar.low-percentage .bar-value {
+                top: -30px;
+            }
+            
+            .bar-label {
+                font-size: 0.6rem;
+                margin-top: 6px;
+            }
+            
+            .y-axis {
+                width: 30px;
+                font-size: 0.6rem;
+            }
+            
+            .grid-lines {
+                left: 30px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .ranking-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-three-badge {
+                font-size: 0.55rem;
+                padding: 2px 6px;
+                top: -35px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* Kichik telefonlar */
+            .chart-wrapper {
+                height: 200px;
+                padding: 6px 6px 6px 30px;
+            }
+            
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 3px;
+            }
+            
+            .bar {
+                width: 70%;
+                min-width: 15px;
+                max-width: 30px;
+            }
+            
+            .bar-value {
+                font-size: 0.55rem;
+                padding: 2px 4px;
+                top: -25px;
+                min-width: 35px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: center;
+                gap: 4px;
+            }
+            
+            .ranking-card {
+                padding: 12px;
+            }
+            
+            .ranking-medal {
+                font-size: 1.5rem;
+            }
+            
+            .ranking-title {
+                font-size: 0.8rem;
+            }
+            
+            .ranking-band {
+                font-size: 1rem;
+            }
+            
+            .ranking-quantity {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Juda kichik ekranlar uchun */
+        @media (max-width: 360px) {
+            .chart-wrapper {
+                height: 180px;
+            }
+            
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 2px;
+            }
+            
+            .bar {
+                min-width: 12px;
+                max-width: 25px;
+            }
+            
+            .bar-label {
+                font-size: 0.55rem;
+            }
+        }
+
+        /* QURILMA ORIENTATSIYASI BO'YICHA */
+        @media (orientation: landscape) and (max-height: 600px) {
+            /* Gorizontal holda */
+            .chart-wrapper {
+                height: 200px;
+            }
+            
+            .simple-bar-chart {
+                grid-template-columns: repeat(16, 1fr);
+                gap: 5px;
+            }
+        }
+
+        /* TV uchun maxsus - 16 ta band uchun aniq 16 ta ustun */
+        .simple-bar-chart.tv-view {
+            grid-template-columns: repeat(16, 1fr) !important;
+        }
+
+        /* Dynamic bar width calculation */
+        .chart-item {
+            --item-index: 0;
+            --total-items: 16;
+        }
+
+        /* JavaScript bilan barlarni o'lchash */
+        .bar.dynamic-width {
+            width: calc(90% - (var(--total-items) * 2px));
+        }
+
+        /* Dazmol va Upakovka uchun alohida ko'rinish */
+        .bar.special-band {
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            background: linear-gradient(to top, var(--bar-color), color-mix(in srgb, var(--bar-color) 70%, white));
+        }
+
+        .bar.special-band .bar-value {
+            background: var(--bar-color);
+            font-weight: 700;
+            font-size: 0.65rem;
+        }
+
+        /* Y-axis uchun */
+        .y-axis span {
+            font-size: 0.65rem;
+            color: #64748b;
+            font-weight: 500;
+            text-align: center;
+            display: block;
+            margin: 2px 0;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta http-equiv="refresh" content="30">
+</head>
+<body>
+    <div class="marquee-wrapper">
+        <marquee behavior="scroll" direction="left" scrollamount="3">
+            Sayt test rejimida ishlamoqda | Qandaydur savollar bo'lsa, admin bilan bog'laning: <strong>+998 93 170 11 70</strong>
+        </marquee>
+    </div>
+    
+    <div class="nav">
+        <a href="/user" class="nav-btn">
+            <i class="fas fa-tachometer-alt"></i> Nazorat Paneli
+        </a>
+        <a href="/grafik" class="nav-btn active">
+            <i class="fas fa-chart-bar"></i> Grafik
+        </a>
+        <a href="/database" class="nav-btn">
+            <i class="fas fa-database"></i> Ma'lumotlar Bazasi
+        </a>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Umumiy tikuv jarayoni grafigi</h1>
+            <p class="subtitle">
+                Bugun: {{todayDate}} | 
+                Jami tikuv: <strong>{{totalTikuv}} ta</strong> | 
+                Dazmol: <strong>{{totalDazmol}} ta</strong> | 
+                Upakovka: <strong>{{totalUpakovka}} ta</strong> |
+                Umumiy: <strong>{{totalAll}} ta</strong>
+            </p>
+ 
+        </header>
+        
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2 class="chart-title">Barcha bandlar statistikasi (Kunlik)</h2>
+                <div class="chart-controls">
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #5EB344;"></div>
+                            <span>Tikuv bandlari</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #8B5CF6;"></div>
+                            <span>Dazmol bandi</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #06B6D4;"></div>
+                            <span>Upakovka bandi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-wrapper">
+                <div class="y-axis">
+                    <span>{{maxQuantity}} ta</span>
+                    <span>{{roundNumber maxQuantity 0.8}} ta</span>
+                    <span>{{roundNumber maxQuantity 0.6}} ta</span>
+                    <span>{{roundNumber maxQuantity 0.4}} ta</span>
+                    <span>{{roundNumber maxQuantity 0.2}} ta</span>
+                    <span>0 ta</span>
+                </div>
+                
+                <div class="grid-lines">
+                    <div class="grid-line"></div>
+                    <div class="grid-line"></div>
+                    <div class="grid-line"></div>
+                    <div class="grid-line"></div>
+                    <div class="grid-line"></div>
+                    <div class="grid-line"></div>
+                </div>
+                
+                <div class="simple-bar-chart tv-view" id="barChart" style="--item-count: {{chartData.length}}">
+                    {{#each chartData}}
+                    {{#with this}}
+                    <div class="chart-item" data-band="{{band}}" data-quantity="{{quantity}}" data-is-special="{{isSpecial}}">
+                        <div class="bar-container">
+                            <div class="bar {{#if (gte percentage 30)}}high-percentage{{else}}low-percentage{{/if}} {{#if isSpecial}}special-band{{/if}} dynamic-width"
+                                 style="--bar-color: {{color}}; --bar-height: {{percentage}}; --animation-delay: {{@index}}0ms;"
+                                 title="{{band}}: {{quantity}} ta">
+                                {{#if (lookup ../monthlyRankingsByBand band)}}
+                                {{#with (lookup ../monthlyRankingsByBand band) as |ranking|}}
+                                <div class="top-three-badge {{#if (eq ranking.rank 1)}}first{{else if (eq ranking.rank 2)}}second{{else}}third{{/if}}">
+                                    {{getOrdinal ranking.rank}} o'rin
+                                </div>
+                                {{/with}}
+                                {{/if}}
+                                <div class="bar-value">
+                                    {{quantity}}ta
+                                    <br>
+                                    <small>{{percentage}}%</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bar-label">{{band}}</div>
+                    </div>
+                    {{/with}}
+                    {{/each}}
+                </div>
+            </div>
+            
+            <div class="chart-footer">
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value">{{totalTikuv}}</div>
+                        <div class="stat-label">Jami tikuv</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{totalDazmol}}</div>
+                        <div class="stat-label">Jami dazmol</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{totalUpakovka}}</div>
+                        <div class="stat-label">Jami upakovka</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{chartData.length}}</div>
+                        <div class="stat-label">Bandlar soni</div>
+                    </div>
+                    {{#with (maxChartData chartData) as |max|}}
+                    <div class="stat-item">
+                        <div class="stat-value" style="font-size: 1rem;">{{max.band}}</div>
+                        <div class="stat-label">Bugun eng ko'p</div>
+                        <div style="font-size: 0.7rem; color: #64748b; margin-top: 3px;">
+                            {{max.quantity}} ta
+                        </div>
+                    </div>
+                    {{/with}}
+                </div>
+                <div style="color: #64748b; font-size: 0.75rem; text-align: center; width: 100%; margin-top: 10px;">
+                    created by <span style="color: #e63946; font-weight: 600; font-style: italic;">Makhmudov</span>
+                </div>
+            </div>
+        </div>
+        
+        {{#if monthlyRankings.length}}
+        <div class="monthly-ranking-section">
+            <h2 style="color: #2c3e50; text-align: center; margin-bottom: 10px; font-size: 1.1rem;">
+                <i class="fas fa-trophy"></i> Oylik eng yaxshi 3 ta band
+            </h2>
+            <p style="text-align: center; color: #64748b; margin-bottom: 15px; font-size: 0.85rem;">
+                Bu oyning eng ko'p ishlagan tikuv bandlari
+            </p>
+            
+            <div class="celebration-text">
+                <i class="fas fa-star"></i> Tabriklaymiz! Quyidagi bandlar bu oyning g'oliblari!
+                <i class="fas fa-star"></i>
+            </div>
+            
+            <div class="ranking-cards">
+                {{#each monthlyRankings}}
+                <div class="ranking-card {{#if (eq this.rank 1)}}first{{else if (eq this.rank 2)}}second{{else}}third{{/if}}">
+                    <div class="ranking-medal">
+                        {{#if (eq this.rank 1)}}
+                        <i class="fas fa-trophy"></i>
+                        {{else if (eq this.rank 2)}}
+                        <i class="fas fa-medal"></i>
+                        {{else}}
+                        <i class="fas fa-award"></i>
+                        {{/if}}
+                    </div>
+                    <div class="ranking-title">
+                        {{getOrdinal this.rank}} o'rin
+                    </div>
+                    <div class="ranking-band">
+                        {{this.band}}
+                    </div>
+                    <div class="ranking-quantity">
+                        {{this.totalQuantity}} ta
+                    </div>
+                    <div class="ranking-label">
+                        Bu oyda jami ishlagan ish soni
+                    </div>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        
+        {{#if monthlyStats.length}}
+        <div style="background: white; border-radius: 12px; padding: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); margin-top: 20px;">
+            <h3 style="color: #2c3e50; margin-bottom: 15px; font-size: 1rem;">
+                <i class="fas fa-calendar-alt"></i> Barcha bandlar oylik statistika
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">
+                {{#each monthlyStats}}
+                {{#if (ne this._id "Dazmol bandi")}}
+                {{#if (ne this._id "Upakovka bandi")}}
+                <div style="background: #f8fafc; padding: 10px; border-radius: 6px; border-left: 3px solid #3b82f6;">
+                    <h4 style="color: #475569; margin-bottom: 8px; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{this._id}}</h4>
+                    <div style="font-size: 1.1rem; font-weight: bold; color: #2c3e50;">
+                        {{this.totalQuantity}} ta
+                    </div>
+                    <div style="font-size: 0.7rem; color: #64748b; margin-top: 3px;">
+                        O'rtacha kunlik: {{divide this.totalQuantity 30}} ta
+                    </div>
+                </div>
+                {{/if}}
+                {{/if}}
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+    </div>
+
+    <button class="close-fullscreen" id="closeFullscreenBtn" title="Exit fullscreen">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+    </button>
+
+    <script>
+        // HBS helpers
+        Handlebars.registerHelper('gte', function(a, b) {
+            return a >= b;
+        });
+
+        Handlebars.registerHelper('lookup', function(obj, key) {
+            return obj && obj[key];
+        });
+
+        // Fullscreen funksiyasi
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const closeFullscreenBtn = document.getElementById('closeFullscreenBtn');
+        const body = document.body;
+        
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+        closeFullscreenBtn.addEventListener('click', toggleFullscreen);
+        
+        function toggleFullscreen() {
+            if (body.classList.contains('fullscreen')) {
+                body.classList.remove('fullscreen');
+                fullscreenBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                    </svg>
+                    Fullscreen
+                `;
+            } else {
+                body.classList.add('fullscreen');
+                fullscreenBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+                    </svg>
+                    Exit Fullscreen
+                `;
+            }
+        }
+
+        // Escape tugmasi bilan chiqish
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && body.classList.contains('fullscreen')) {
+                toggleFullscreen();
+            }
+        });
+
+        // Barlarni avtomatik o'lchash
+        function calculateBarSizes() {
+            const chartContainer = document.querySelector('.chart-wrapper');
+            const bars = document.querySelectorAll('.bar');
+            const totalBars = bars.length;
+            
+            if (!chartContainer || totalBars === 0) return;
+            
+            const containerWidth = chartContainer.clientWidth;
+            const containerHeight = chartContainer.clientHeight;
+            
+            // Har bir band uchun optimal kenglik hisoblash
+            const optimalBarWidth = Math.max(20, Math.min(60, (containerWidth - 100) / totalBars));
+            
+            bars.forEach((bar, index) => {
+                // Bar kengligini o'rnatish
+                bar.style.minWidth = optimalBarWidth + 'px';
+                bar.style.maxWidth = (optimalBarWidth * 1.2) + 'px';
+                
+                // Yuqori balandlikdagi barlar uchun label joylashuvi
+                const percentage = parseInt(bar.style.getPropertyValue('--bar-height') || 0);
+                if (percentage > 70) {
+                    bar.classList.add('high-percentage');
+                    bar.classList.remove('low-percentage');
+                } else {
+                    bar.classList.add('low-percentage');
+                    bar.classList.remove('high-percentage');
+                }
+                
+                // Dazmol va Upakovka uchun maxsus stillarni qo'llash
+                const chartItem = bar.closest('.chart-item');
+                if (chartItem) {
+                    const isSpecial = chartItem.getAttribute('data-is-special') === 'true';
+                    if (isSpecial) {
+                        bar.classList.add('special-band');
+                    } else {
+                        bar.classList.remove('special-band');
+                    }
+                }
+            });
+            
+            console.log('Barlar o\'lchami yangilandi:', optimalBarWidth.toFixed(1) + 'px');
+        }
+
+        // Ekran o'lchamiga qarab barlarni sozlash
+        function adjustForScreenSize() {
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const chartElement = document.getElementById('barChart');
+            
+            if (screenWidth >= 1920) {
+                // Full HD TV
+                document.body.classList.add('tv-view');
+                if (chartElement) chartElement.classList.add('tv-view');
+            } else if (screenWidth >= 1366) {
+                // HD TV
+                if (chartElement) chartElement.classList.add('tv-view');
+            }
+            
+            calculateBarSizes();
+        }
+
+        // Har bir band uchun hover effekti
+        document.addEventListener('DOMContentLoaded', () => {
+            const bars = document.querySelectorAll('.bar');
+            bars.forEach(bar => {
+                bar.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05) translateY(-2px)';
+                    this.style.boxShadow = '0 -4px 15px rgba(0, 0, 0, 0.2)';
+                    this.style.animationPlayState = 'paused';
+                });
+                
+                bar.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1) translateY(0)';
+                    this.style.boxShadow = '0 -2px 10px rgba(0, 0, 0, 0.1)';
+                    this.style.animationPlayState = 'running';
+                });
+            });
+
+            // Reytingdagi bandlarni alohida belgilash
+            const rankingItems = document.querySelectorAll('.chart-item[data-band]');
+            const monthlyRankings = {{{json monthlyRankings}}};
+            
+            rankingItems.forEach(item => {
+                const band = item.getAttribute('data-band');
+                const ranking = monthlyRankings.find(r => r.band === band);
+                
+                if (ranking) {
+                    const bar = item.querySelector('.bar');
+                    if (ranking.rank === 1) {
+                        bar.classList.add('winner');
+                        bar.style.setProperty('--bar-color', '#FFD700');
+                    } else if (ranking.rank === 2) {
+                        bar.style.setProperty('--bar-color', '#C0C0C0');
+                    } else if (ranking.rank === 3) {
+                        bar.style.setProperty('--bar-color', '#CD7F32');
+                    }
+                }
+            });
+
+            // Ekran o'lchamiga moslash
+            adjustForScreenSize();
+            
+            // Ekran o'lchami o'zgarganda qayta sozlash
+            window.addEventListener('resize', adjustForScreenSize);
+            
+            // Fullscreen o'zgarganda ham sozlash
+            document.addEventListener('fullscreenchange', adjustForScreenSize);
+            document.addEventListener('webkitfullscreenchange', adjustForScreenSize);
+            document.addEventListener('mozfullscreenchange', adjustForScreenSize);
+        });
+
+        // Auto-refresh grafik (har 30 sekundda)
+        setInterval(() => {
+            fetch('/api/grafik-data')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('Grafik ma\'lumotlari yangilandi');
+                        // Sahifani yangilash
+                        location.reload();
+                    }
+                })
+                .catch(error => console.error('Xatolik:', error));
+        }, 30000);
+
+        // Sayt yuklanganida animatsiya
+        window.addEventListener('load', () => {
+            document.body.style.transition = 'opacity 0.3s';
+            document.body.style.opacity = '1';
+            
+            // Barlarni oxirgi o'lchash
+            setTimeout(calculateBarSizes, 100);
+            setTimeout(calculateBarSizes, 500);
+        });
+
+        // TV uchun maxsus sozlamalar
+        function detectTV() {
+            const userAgent = navigator.userAgent.toLowerCase();
+            const isTV = userAgent.includes('tv') || 
+                        userAgent.includes('smart') || 
+                        userAgent.includes('smarttv') ||
+                        window.innerWidth >= 1920;
+            
+            if (isTV) {
+                console.log('TV qurilmasi aniqlandi');
+                document.body.classList.add('tv-device');
+                
+                // TV uchun maxsus sozlamalar
+                document.querySelectorAll('.bar').forEach(bar => {
+                    bar.style.fontSize = '0.9rem';
+                });
+            }
+        }
+
+        // TV aniqlash
+        detectTV();
+        
+        // Dazmol va Upakovka bandlari uchun maxsus ma'lumot
+        const specialBandsInfo = document.createElement('div');
+        specialBandsInfo.innerHTML = `
+            <div style="margin-top: 10px; padding: 8px; background: #f0f9ff; border-radius: 6px; font-size: 0.8rem; color: #0369a1;">
+                <strong>Eslatma:</strong> Dazmol va Upakovka bandlari katta qiymatlar kiritilganda ham grafikda chiqib ketmasligi uchun maxsus sozlandi.
+            </div>
+        `;
+        document.querySelector('.chart-container').appendChild(specialBandsInfo);
+    </script>
+</body>
+</html>

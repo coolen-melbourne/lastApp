@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            color: #3b82f6;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1e293b;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        /* Sana filter section */
+        .filter-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            margin-bottom: 30px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filter-header h3 {
+            color: #1e293b;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .date-input-group label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        .date-input {
+            padding: 12px 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            min-width: 180px;
+            transition: all 0.3s ease;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.clear {
+            background: #ef4444;
+        }
+
+        .filter-btn.clear:hover {
+            background: #dc2626;
+        }
+
+        .filter-btn.today {
+            background: #10b981;
+        }
+
+        .filter-btn.today:hover {
+            background: #059669;
+        }
+
+        /* Band filteri */
+        .band-filter {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .band-select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .band-select-group label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        .band-select {
+            padding: 12px 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            min-width: 200px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .band-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Reyting section */
+        .ranking-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            margin-bottom: 30px;
+        }
+
+        .ranking-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .ranking-header h2 {
+            color: #1e293b;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .ranking-header .month {
+            color: #3b82f6;
+            font-weight: 700;
+            background: #f0f9ff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 1rem;
+        }
+
+        .ranking-cards {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .ranking-card {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .ranking-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .ranking-card.first {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+        }
+
+        .ranking-card.second {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+            color: #000;
+        }
+
+        .ranking-card.third {
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+            color: #fff;
+        }
+
+        .ranking-medal {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .ranking-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ranking-band {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 15px 0;
+            color: inherit;
+        }
+
+        .ranking-quantity {
+            font-size: 36px;
+            font-weight: 900;
+            margin: 10px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .ranking-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .ranking-celebration {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(90deg, #e63946, #f4a261);
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            animation: celebration 2s infinite alternate;
+        }
+
+        @keyframes celebration {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.02); }
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-added {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+
+        .status-updated {
+            background: rgba(59, 130, 246, 0.1);
+            color: #2563eb;
+        }
+
+        .status-deleted {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .footer span {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        /* Ma'lumot yo'q bo'lganda */
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .no-data i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        /* Kunlik statistika */
+        .daily-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .daily-stat-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .daily-stat-card h4 {
+            color: #475569;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .daily-stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e40af;
+            margin: 5px 0;
+        }
+
+        .daily-stat-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        /* Tanlangan filter ma'lumotlari */
+        .selected-filter-info {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .selected-filter-info h4 {
+            color: #0369a1;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .filter-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .filter-info-item {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .filter-info-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .filter-info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        @media (max-width: 768px) {
+            .table-container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            th, td {
+                padding: 12px;
+            }
+            
+            .ranking-cards {
+                flex-direction: column;
+            }
+            
+            .ranking-card {
+                min-width: 100%;
+            }
+            
+            .filter-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .date-filter {
+                width: 100%;
+            }
+            
+            .date-input {
+                min-width: 100%;
+            }
+            
+            .band-select {
+                min-width: 100%;
+            }
+            
+            .filter-buttons {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="nav">
+        <a href="/user" class="nav-btn">
+            <i class="fas fa-tachometer-alt"></i> Nazorat Paneli
+        </a>
+        <a href="/grafik" class="nav-btn">
+            <i class="fas fa-chart-bar"></i> Grafik
+        </a>
+        <a href="/database" class="nav-btn active">
+            <i class="fas fa-database"></i> Ma'lumotlar Bazasi
+        </a>
+    </div>
+    
+    <marquee behavior="scroll" direction="left" scrollamount="6">
+        Sayt test rejimida ishlamoqda | Qandaydur savollar bo'lsa, admin bilan bog'laning: <strong>+998 93 170 11 70</strong>
+    </marquee>
+
+    <div class="container">
+        <div class="header">
+            <h1>Ma'lumotlar Bazasi</h1>
+            <p>Barcha tikuv operatsiyalari tarixi ({{data.length}} ta yozuv)</p>
+        </div>
+
+        <!-- Sana filter section -->
+        <div class="filter-section">
+            <div class="filter-header">
+                <h3><i class="fas fa-filter"></i> Ma'lumotlarni filterlash</h3>
+                <div style="color: #64748b; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle"></i> Tanlangan sana: {{selectedDate}}
+                </div>
+            </div>
+            
+            <form method="GET" action="/database" id="filterForm">
+                <div class="date-filter">
+                    <div class="date-input-group">
+                        <label for="startDate"><i class="fas fa-calendar-alt"></i> Boshlanish sanasi</label>
+                        <input type="date" id="startDate" name="startDate" value="{{startDate}}" class="date-input">
+                    </div>
+                    
+                    <div class="date-input-group">
+                        <label for="endDate"><i class="fas fa-calendar-alt"></i> Tugash sanasi</label>
+                        <input type="date" id="endDate" name="endDate" value="{{endDate}}" class="date-input">
+                    </div>
+                </div>
+                
+                <div class="band-filter">
+                    <div class="band-select-group">
+                        <label for="band"><i class="fas fa-list"></i> Bandni tanlang</label>
+                        <select id="band" name="band" class="band-select">
+                            <option value="">Barcha bandlar</option>
+                            <option value="1-band" {{#if (eq selectedBand "1-band")}}selected{{/if}}>1-band</option>
+                            <option value="2-band" {{#if (eq selectedBand "2-band")}}selected{{/if}}>2-band</option>
+                            <option value="3-band" {{#if (eq selectedBand "3-band")}}selected{{/if}}>3-band</option>
+                            <option value="4-band" {{#if (eq selectedBand "4-band")}}selected{{/if}}>4-band</option>
+                            <option value="5-band" {{#if (eq selectedBand "5-band")}}selected{{/if}}>5-band</option>
+                            <option value="6-band" {{#if (eq selectedBand "6-band")}}selected{{/if}}>6-band</option>
+                            <option value="7-band" {{#if (eq selectedBand "7-band")}}selected{{/if}}>7-band</option>
+                            <option value="8-band" {{#if (eq selectedBand "8-band")}}selected{{/if}}>8-band</option>
+                            <option value="9-band" {{#if (eq selectedBand "9-band")}}selected{{/if}}>9-band</option>
+                            <option value="10-band" {{#if (eq selectedBand "10-band")}}selected{{/if}}>10-band</option>
+                            <option value="11-band" {{#if (eq selectedBand "11-band")}}selected{{/if}}>11-band</option>
+                            <option value="12-band" {{#if (eq selectedBand "12-band")}}selected{{/if}}>12-band</option>
+                            <option value="13-band" {{#if (eq selectedBand "13-band")}}selected{{/if}}>13-band</option>
+                            <option value="14-band" {{#if (eq selectedBand "14-band")}}selected{{/if}}>14-band</option>
+                            <option value="Dazmol bandi" {{#if (eq selectedBand "Dazmol bandi")}}selected{{/if}}>Dazmol bandi</option>
+                            <option value="Upakovka bandi" {{#if (eq selectedBand "Upakovka bandi")}}selected{{/if}}>Upakovka bandi</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-buttons">
+                    <button type="submit" class="filter-btn">
+                        <i class="fas fa-search"></i> Filter qilish
+                    </button>
+                    <button type="button" class="filter-btn today" id="todayBtn">
+                        <i class="fas fa-calendar-day"></i> Bugun
+                    </button>
+                    <a href="/database" class="filter-btn clear">
+                        <i class="fas fa-trash-alt"></i> Tozalash
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tanlangan filter ma'lumotlari -->
+        <div class="selected-filter-info">
+            <h4><i class="fas fa-chart-bar"></i> Tanlangan davr statistikasi</h4>
+            <div class="filter-info-grid">
+                <div class="filter-info-item">
+                    <div class="filter-info-label">Jami tikuv</div>
+                    <div class="filter-info-value">{{dailyStats.totalTikuv}} ta</div>
+                </div>
+                <div class="filter-info-item">
+                    <div class="filter-info-label">Jami Dazmol</div>
+                    <div class="filter-info-value">{{dailyStats.totalDazmol}} ta</div>
+                </div>
+                <div class="filter-info-item">
+                    <div class="filter-info-label">Jami Upakovka</div>
+                    <div class="filter-info-value">{{dailyStats.totalUpakovka}} ta</div>
+                </div>
+                <div class="filter-info-item">
+                    <div class="filter-info-label">Umumiy ishlar</div>
+                    <div class="filter-info-value">{{dailyStats.totalAll}} ta</div>
+                </div>
+                <div class="filter-info-item">
+                    <div class="filter-info-label">Bandlar soni</div>
+                    <div class="filter-info-value">{{dailyStats.totalBands}} ta</div>
+                </div>
+                <div class="filter-info-item">
+                    <div class="filter-info-label">O'rtacha kunlik</div>
+                    <div class="filter-info-value">{{dailyStats.averagePerDay}} ta</div>
+                </div>
+            </div>
+            
+            {{#if dailyStats.topBand}}
+            <div style="margin-top: 15px; padding: 10px; background: white; border-radius: 8px; text-align: center;">
+                <div style="color: #0369a1; font-size: 0.9rem; margin-bottom: 5px;">
+                    <i class="fas fa-crown"></i> Tanlangan davrdagi eng faol band
+                </div>
+                <div style="font-size: 1.2rem; font-weight: 700; color: #1e40af;">
+                    {{dailyStats.topBand.band}}
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: #1d4ed8; margin: 5px 0;">
+                    {{dailyStats.topBand.quantity}} ta
+                </div>
+            </div>
+            {{/if}}
+        </div>
+
+        <!-- Kunlik statistikalar -->
+        {{#if dailyStats.totalAll}}
+        <div class="table-container">
+            <h3 style="margin-bottom: 20px; color: #1e293b;">
+                <i class="fas fa-chart-pie"></i> Tanlangan davr statistikasi
+            </h3>
+            
+            <div class="daily-stats-grid">
+                <div class="daily-stat-card">
+                    <h4>Jami tikuv ishlari</h4>
+                    <div class="daily-stat-value">{{dailyStats.totalTikuv}}</div>
+                    <div class="daily-stat-label">ta</div>
+                </div>
+                
+                <div class="daily-stat-card">
+                    <h4>Jami Dazmol</h4>
+                    <div class="daily-stat-value">{{dailyStats.totalDazmol}}</div>
+                    <div class="daily-stat-label">ta</div>
+                </div>
+                
+                <div class="daily-stat-card">
+                    <h4>Jami Upakovka</h4>
+                    <div class="daily-stat-value">{{dailyStats.totalUpakovka}}</div>
+                    <div class="daily-stat-label">ta</div>
+                </div>
+                
+                <div class="daily-stat-card">
+                    <h4>Umumiy ishlar</h4>
+                    <div class="daily-stat-value">{{dailyStats.totalAll}}</div>
+                    <div class="daily-stat-label">ta</div>
+                </div>
+                
+                <div class="daily-stat-card">
+                    <h4>Bandlar soni</h4>
+                    <div class="daily-stat-value">{{dailyStats.totalBands}}</div>
+                    <div class="daily-stat-label">ta band</div>
+                </div>
+                
+                <div class="daily-stat-card">
+                    <h4>O'rtacha kunlik</h4>
+                    <div class="daily-stat-value">{{dailyStats.averagePerDay}}</div>
+                    <div class="daily-stat-label">ta/kun</div>
+                </div>
+            </div>
+        </div>
+        {{/if}}
+
+        {{#if monthlyRankings.length}}
+        <div class="ranking-section">
+            <div class="ranking-header">
+                <h2>
+                    <i class="fas fa-trophy"></i> Oylik eng yaxshi 3 ta band
+                    <span class="month">{{currentMonth}}</span>
+                </h2>
+                <p style="color: #64748b; font-size: 1rem;">
+                    Bu oyning eng ko'p ishlagan tikuv bandlari
+                </p>
+            </div>
+
+            <div class="ranking-celebration">
+                <i class="fas fa-star"></i> Tabriklaymiz! Quyidagi bandlar bu oyning g'oliblari!
+                <i class="fas fa-star"></i>
+            </div>
+
+            <div class="ranking-cards">
+                {{#each monthlyRankings}}
+                <div class="ranking-card {{#if (eq this.rank 1)}}first{{else if (eq this.rank 2)}}second{{else}}third{{/if}}">
+                    <div class="ranking-medal">
+                        {{#if (eq this.rank 1)}}
+                        <i class="fas fa-trophy"></i>
+                        {{else if (eq this.rank 2)}}
+                        <i class="fas fa-medal"></i>
+                        {{else}}
+                        <i class="fas fa-award"></i>
+                        {{/if}}
+                    </div>
+                    <div class="ranking-title">
+                        {{#if (eq this.rank 1)}}
+                        BIRINCHI O'RIN
+                        {{else if (eq this.rank 2)}}
+                        IKINCHI O'RIN
+                        {{else}}
+                        UCHINCHI O'RIN
+                        {{/if}}
+                    </div>
+                    <div class="ranking-band">
+                        {{this.band}}
+                    </div>
+                    <div class="ranking-quantity">
+                        {{this.totalQuantity}} ta
+                    </div>
+                    <div class="ranking-label">
+                        Bu oyda jami ishlagan ish soni
+                    </div>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+        {{else}}
+        <div class="ranking-section" style="text-align: center; padding: 40px;">
+            <i class="fas fa-chart-line" style="font-size: 48px; color: #cbd5e1; margin-bottom: 20px;"></i>
+            <h3 style="color: #64748b;">Hozircha oylik reyting mavjud emas</h3>
+            <p style="color: #94a3b8;">Oy oxirida eng yaxshi 3 ta band aniqlanadi</p>
+        </div>
+        {{/if}}
+
+        <div class="table-container">
+            <h3 style="margin-bottom: 20px; color: #1e293b;">
+                <i class="fas fa-history"></i> Barcha operatsiyalar
+            </h3>
+            
+            {{#if data.length}}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sana</th>
+                        <th>Vaqt</th>
+                        <th>Band</th>
+                        <th>Miqdor</th>
+                        <th>Holat</th>
+                        <th>Operatsiya</th>
+                        <th>Yaratilgan vaqt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each data}}
+                    <tr>
+                        <td>{{this._id}}</td>
+                        <td>{{this.date}}</td>
+                        <td>{{this.time}}</td>
+                        <td>{{this.band}}</td>
+                        <td><strong>{{this.quantity}} ta</strong></td>
+                        <td>
+                            {{#if (eq this.status 'added')}}
+                            <span class="status-badge status-added">Qo'shildi</span>
+                            {{else if (eq this.status 'updated')}}
+                            <span class="status-badge status-updated">Yangilandi</span>
+                            {{else if (eq this.status 'deleted')}}
+                            <span class="status-badge status-deleted">O'chirildi</span>
+                            {{/if}}
+                        </td>
+                        <td>{{this.operation}}</td>
+                        <td>{{formatDate this.createdAt}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+            {{else}}
+            <div class="no-data">
+                <i class="fas fa-database"></i>
+                <h3 style="color: #64748b; margin-bottom: 10px;">Ma'lumot topilmadi</h3>
+                <p style="color: #94a3b8;">Tanlangan filter bo'yicha ma'lumot mavjud emas</p>
+            </div>
+            {{/if}}
+        </div>
+
+        {{#if monthlyData.length}}
+        <div class="table-container" style="margin-top: 30px;">
+            <h3 style="margin-bottom: 20px; color: #1e293b;">
+                <i class="fas fa-chart-line"></i> Kunlik statistika (Bu oy)
+            </h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sana</th>
+                        <th>Jami tikuv</th>
+                        <th>Upakovka</th>
+                        <th>Dazmol</th>
+                        <th>Jami operatsiyalar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each monthlyData}}
+                    <tr>
+                        <td>{{this._id}}</td>
+                        <td><strong>{{this.totalSewing}} ta</strong></td>
+                        <td>{{this.totalUpakovka}} ta</td>
+                        <td>{{this.totalDazmol}} ta</td>
+                        <td>{{this.count}} ta</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{/if}}
+
+        <div class="footer">
+            created by <span>Makhmudov</span> • Jami yozuvlar: <span>{{data.length}} ta</span>
+        </div>
+    </div>
+
+    <script>
+        // Sana formatlash funksiyasi
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('uz-UZ');
+        }
+
+        // Har bir satr uchun sanani formatlash
+        document.querySelectorAll('td:last-child').forEach(td => {
+            if (td.textContent.includes('T')) {
+                td.textContent = formatDate(td.textContent);
+            }
+        });
+
+        // Reyting kartalari uchun hover effekti
+        document.addEventListener('DOMContentLoaded', () => {
+            const rankingCards = document.querySelectorAll('.ranking-card');
+            rankingCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    const medal = this.querySelector('.ranking-medal i');
+                    medal.style.transform = 'scale(1.2)';
+                    medal.style.transition = 'transform 0.3s ease';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    const medal = this.querySelector('.ranking-medal i');
+                    medal.style.transform = 'scale(1)';
+                });
+            });
+
+            // Bugun tugmasi bosilganda
+            document.getElementById('todayBtn').addEventListener('click', function() {
+                const today = new Date();
+                const formattedDate = today.toISOString().split('T')[0];
+                document.getElementById('startDate').value = formattedDate;
+                document.getElementById('endDate').value = formattedDate;
+                document.getElementById('filterForm').submit();
+            });
+
+            // Tugash sanasini boshlanish sanasidan oldin tanlashni oldini olish
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            
+            startDateInput.addEventListener('change', function() {
+                endDateInput.min = this.value;
+            });
+            
+            endDateInput.addEventListener('change', function() {
+                if (this.value < startDateInput.value) {
+                    this.value = startDateInput.value;
+                    alert("Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas!");
+                }
+            });
+
+            // Agar boshlanish sanasi kiritilgan bo'lsa, tugash sanasining minimum qiymatini o'rnatish
+            if (startDateInput.value) {
+                endDateInput.min = startDateInput.value;
+            }
+
+            // Sana input'lariga bugungi sanani maksimum qiymat sifatida o'rnatish
+            const today = new Date().toISOString().split('T')[0];
+            startDateInput.max = today;
+            endDateInput.max = today;
+        });
+    </script>
+</body>
+</html>
